@@ -177,6 +177,13 @@ Within Home Assistant go to Settings -> Devices & Services -> Battery Notes Plus
 Click on the three dots for the top Battery Notes Plus service and select Delete
 Go to HACS from your sidebar
 Click on the three dots next to Battery Notes Plus and select Remove
+
+## How do I uninstall Battery Notes?
+
+Within Home Assistant go to Settings -> Devices & Services -> Battery Notes
+Click on the three dots for the top Battery Notes service and select Delete
+Go to Marketplace
+Click on the three dots next to Battery Notes and select Uninstall
 Restart Home Assistant
 
 ## How can I show my support?

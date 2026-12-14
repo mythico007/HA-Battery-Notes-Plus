@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import timedelta
 from types import MappingProxyType
+from unittest.mock import Mock
 
 import pytest
 from custom_components.battery_notes.const import (
@@ -35,7 +36,7 @@ from custom_components.battery_notes.const import (
     SUBENTRY_BATTERY_NOTE,
 )
 from freezegun.api import FrozenDateTimeFactory
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_capture_events,
     async_fire_time_changed,
@@ -45,14 +46,13 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.const import (
-    ATTR_DEVICE_CLASS,
-    ATTR_UNIT_OF_MEASUREMENT,
     CONF_DEVICE_ID,
     PERCENTAGE,
     STATE_OFF,
     STATE_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
+    EntityStateAttribute,
 )
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -122,8 +122,8 @@ async def _set_level(hass: HomeAssistant, entity_id: str, state: str) -> None:
         entity_id,
         state,
         {
-            ATTR_DEVICE_CLASS: SensorDeviceClass.BATTERY,
-            ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE,
+            EntityStateAttribute.DEVICE_CLASS: SensorDeviceClass.BATTERY,
+            EntityStateAttribute.UNIT_OF_MEASUREMENT: PERCENTAGE,
         },
     )
     await hass.async_block_till_done()
@@ -660,7 +660,7 @@ def binary_note_entry(
     hass.states.async_set(
         source.entity_id,
         STATE_OFF,
-        {ATTR_DEVICE_CLASS: BinarySensorDeviceClass.BATTERY},
+        {EntityStateAttribute.DEVICE_CLASS: BinarySensorDeviceClass.BATTERY},
     )
     source_data = (
         {CONF_DEVICE_ID: battery_note_device.id}
@@ -704,7 +704,7 @@ async def test_binary_source_events(
     replacements = async_capture_events(hass, EVENT_BATTERY_REPLACED)
     await setup_integration(hass, entry)
     battery_low_id = _battery_low_entity_id(hass, entry)
-    attributes = {ATTR_DEVICE_CLASS: BinarySensorDeviceClass.BATTERY}
+    attributes = {EntityStateAttribute.DEVICE_CLASS: BinarySensorDeviceClass.BATTERY}
     last_replaced = hass.states.get(battery_low_id).attributes[
         ATTR_BATTERY_LAST_REPLACED
     ]
@@ -764,7 +764,9 @@ async def test_binary_source_coordinator_refresh(
     """Test startup and independent refreshes preserve the source binary state."""
     entry, source_id = binary_note_entry
     hass.states.async_set(
-        source_id, source_state, {ATTR_DEVICE_CLASS: BinarySensorDeviceClass.BATTERY}
+        source_id,
+        source_state,
+        {EntityStateAttribute.DEVICE_CLASS: BinarySensorDeviceClass.BATTERY},
     )
     await setup_integration(hass, entry)
     battery_low_id = _battery_low_entity_id(hass, entry)
@@ -773,10 +775,13 @@ async def test_binary_source_coordinator_refresh(
     coordinator = entry.runtime_data.subentry_coordinators[subentry.subentry_id]
     assert coordinator.battery_low_binary_state is expected_low
     events_before_refresh = list(battery_events)
+    listener = Mock()
+    entry.async_on_unload(coordinator.async_add_listener(listener))
 
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
+    listener.assert_called_once_with()
     assert hass.states.get(battery_low_id).state == source_state
     assert coordinator.battery_low_binary_state is expected_low
     assert battery_events == events_before_refresh
@@ -797,7 +802,7 @@ async def test_binary_source_unavailable_coordinator_refresh(
 ) -> None:
     """Test refreshes keep an unavailable source unavailable despite a stored low state."""
     entry, source_id = binary_note_entry
-    attributes = {ATTR_DEVICE_CLASS: BinarySensorDeviceClass.BATTERY}
+    attributes = {EntityStateAttribute.DEVICE_CLASS: BinarySensorDeviceClass.BATTERY}
     hass.states.async_set(source_id, STATE_ON, attributes)
     await setup_integration(hass, entry)
     battery_low_id = _battery_low_entity_id(hass, entry)

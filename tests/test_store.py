@@ -10,7 +10,6 @@ from custom_components.battery_notes.const import (
     LAST_REPLACED,
     LAST_REPORTED_LEVEL,
     REPLACEMENT_HISTORY,
-    SERVICE_BATTERY_REPLACED,
 )
 from custom_components.battery_notes.store import (
     REPORTED_SAVE_DELAY,
@@ -20,7 +19,7 @@ from custom_components.battery_notes.store import (
     STORAGE_VERSION_MINOR,
 )
 from freezegun.api import FrozenDateTimeFactory
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_time_changed,
 )
@@ -147,7 +146,7 @@ async def _report_level(hass: HomeAssistant, note: StorageNote, level: float) ->
 async def _replace_battery(hass: HomeAssistant, note: StorageNote) -> None:
     """Record a replacement through the integration's Home Assistant action."""
     await hass.services.async_call(
-        DOMAIN, SERVICE_BATTERY_REPLACED, note.replacement_target, blocking=True
+        DOMAIN, "set_battery_replaced", note.replacement_target, blocking=True
     )
     await hass.async_block_till_done()
 

@@ -20,7 +20,7 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     ConfigSubentry,
     ConfigSubentryFlow,
-    OptionsFlow,
+    OptionsFlowWithReload,
     SubentryFlowResult,
 )
 from homeassistant.const import CONF_DEVICE_ID, CONF_NAME, Platform
@@ -549,7 +549,7 @@ class BatteryNotesFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:  # noqa: ARG004
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlowWithReload:  # noqa: ARG004
         # pylint: disable=unused-argument
         """Get the options flow for this handler."""
         return OptionsFlowHandler()
@@ -683,6 +683,9 @@ class BatteryNotesFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Second step in config flow to add the battery type."""
+        if dr.async_get(self.hass).async_get(self.data[CONF_DEVICE_ID]) is None:
+            return self.async_abort(reason="device_not_found")
+
         errors: dict[str, str] = {}
         unique_id, title = calc_config_attributes(self.hass, self.data)
 
@@ -735,7 +738,7 @@ class BatteryNotesFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
 
-class OptionsFlowHandler(OptionsFlow):
+class OptionsFlowHandler(OptionsFlowWithReload):
     """Options flow."""
 
     async def async_step_init(

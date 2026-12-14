@@ -10,16 +10,16 @@ Paths below are relative to `custom_components/battery_notes/` unless specified.
 
 | File | Responsibility |
 | --- | --- |
-| `__init__.py` | Domain setup, entry setup/unload, migrations, delayed discovery, update listener, subentry removal |
+| `__init__.py` | Domain setup, entry setup/unload, migrations, delayed discovery, subentry reload and removal |
 | `config_flow.py` | Initial integration setup, global options, discovery confirmation, manual device/entity subentries, reconfiguration |
 | `coordinator.py` | Runtime dataclasses, source linking, per-note state, thresholds/events, access to persisted history |
 | `entity.py` | Shared coordinator entity, naming, availability, source-device association, entity descriptions |
 | `sensor.py` | Battery type, last-replaced timestamp, wrapped/template Battery+ sensors, estimated battery-life attributes |
 | `binary_sensor.py` | Low-battery entities for percentage, binary, and template sources |
 | `button.py` | Battery-replaced button |
-| `services.py` / `services.yaml` | Action registration and handlers / UI action definitions |
+| `services.py` / `services.yaml` | Action enums, schemas, registration, and handlers / UI action definitions |
 | `trigger.py` / `triggers.yaml` | Purpose-specific battery event triggers / UI options |
-| `const.py` | Domain, platforms, configuration keys, attributes, event names, service schemas, defaults |
+| `const.py` | Domain, platforms, configuration keys, attributes, event names, defaults |
 | `store.py` | Persistent battery history, migrations, delayed writes, device/entity storage records |
 | `library.py` | JSON parsing, indexed library data, model matching, ignored integration domains |
 | `library_updater.py` | Downloads, fallback URL, atomic file replacement, update locking, daily scheduling |
@@ -61,7 +61,7 @@ notes use `subentry_coordinators.values()`. Platform setup uses
 
 `async_setup` migrates legacy configuration, loads the store, initializes domain
 data and the library, and registers services. `async_setup_entry` reads options,
-creates coordinators, forwards platforms, installs the update listener, and
+creates coordinators, forwards platforms, subscribes to config entry changes, and
 schedules library updates/discovery. Register new actions in
 `services.async_setup_services`, not separately for every subentry.
 
@@ -91,10 +91,10 @@ listen to events raised by `check_battery_last_reported` and
 the unchanged event fields. The check actions own the day limits and scheduling;
 these triggers have no options and do not run checks themselves.
 
-Subentry/options changes reload the parent entry. The update listener cleans up
-removed notes and sets `skip_library_download` for subentry changes, resetting it
-in `finally`. Even when the download is skipped, the delayed setup callback
-reloads libraries from disk so changed user-library options take effect.
+The options flow reloads the parent entry when options change. Programmatic
+option updates that need a reload request it explicitly. The config entry
+subscription reacts to subentry changes, cleans up removed notes, and skips the
+library download for that reload. Delayed setup still loads the library from disk.
 
 The options flow manages named low-battery and battery-increase threshold groups
 and one-time bulk updates for selected battery-note subentries. A non-zero

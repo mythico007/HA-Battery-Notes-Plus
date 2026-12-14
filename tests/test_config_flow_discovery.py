@@ -30,7 +30,7 @@ from custom_components.battery_notes.library import (
     DeviceBatteryDetails,
     Library,
 )
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 from syrupy.assertion import SnapshotAssertion
 
 from homeassistant.config_entries import (
@@ -172,6 +172,56 @@ async def test_discovery_title(
     assert result["step_id"] == "battery"
     flow = hass.config_entries.flow.async_progress_by_handler(DOMAIN)[0]
     assert flow["context"]["title_placeholders"]["name"] == expected_name
+
+
+@pytest.mark.parametrize(
+    "user_input",
+    [
+        pytest.param(None, id="open"),
+        pytest.param({CONF_ADVANCED_SETTINGS: {}}, id="submit"),
+    ],
+)
+async def test_removed_device_aborts_pending_discovery(
+    hass: HomeAssistant,
+    discovered_flow: ConfigFlowResult,
+    battery_note_device: dr.DeviceEntry,
+    parent_entry: MockConfigEntry,
+    user_input: dict[str, dict[str, bool]] | None,
+) -> None:
+    """Abort a pending discovery when its device has been removed."""
+    dr.async_get(hass).async_remove_device(battery_note_device.id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.flow.async_configure(
+        discovered_flow["flow_id"], user_input
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "device_not_found"
+    assert not parent_entry.subentries
+    assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+
+
+async def test_removed_device_aborts_discovery_at_start(
+    hass: HomeAssistant,
+    discovery_info: dict[str, str | None],
+    battery_note_device: dr.DeviceEntry,
+    parent_entry: MockConfigEntry,
+) -> None:
+    """Abort when the device disappears before discovery starts."""
+    dr.async_get(hass).async_remove_device(battery_note_device.id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": SOURCE_INTEGRATION_DISCOVERY},
+        data=discovery_info,
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "device_not_found"
+    assert not parent_entry.subentries
+    assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 
 
 async def test_discovery_already_configured(

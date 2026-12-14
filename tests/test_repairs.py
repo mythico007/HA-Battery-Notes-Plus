@@ -10,6 +10,7 @@ from custom_components.battery_notes.common import (
     missing_device_issue_id,
 )
 from custom_components.battery_notes.const import (
+    ATTR_DEVICE_ID,
     CONF_SOURCE_ENTITY_ID,
     DOMAIN,
     LAST_REPLACED,
@@ -18,10 +19,13 @@ from custom_components.battery_notes.const import (
 )
 from custom_components.battery_notes.repairs import CompositeDeviceIdRepairFlow
 from custom_components.battery_notes.store import async_get_registry
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
-from homeassistant.components.repairs import DOMAIN as REPAIRS_DOMAIN
-from homeassistant.const import ATTR_DEVICE_ID, CONF_DEVICE_ID, STATE_UNAVAILABLE
+from homeassistant.components.repairs import (
+    DOMAIN as REPAIRS_DOMAIN,
+    repairs_flow_manager,
+)
+from homeassistant.const import CONF_DEVICE_ID, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import (
@@ -51,6 +55,8 @@ async def missing_device_repair_issue(
         hass,
         DOMAIN,
         issue_id,
+        config_entry_id=entry.entry_id,
+        config_subentry_id=subentry.subentry_id,
         data={
             "entry_id": entry.entry_id,
             "subentry_id": subentry.subentry_id,
@@ -72,7 +78,7 @@ async def test_missing_device_repair_completes_when_source_is_present(
 ) -> None:
     """Test a recovered source clears the issue as soon as the repair opens."""
     subentry = next(iter(battery_note_config_entry.subentries.values()))
-    repairs = hass.data[REPAIRS_DOMAIN]["flow_manager"]
+    repairs = repairs_flow_manager(hass)
 
     result = await repairs.async_init(
         DOMAIN, data={"issue_id": missing_device_repair_issue}
@@ -97,7 +103,7 @@ async def test_missing_device_repair_preserves_note_when_source_returns(
     subentry = next(iter(battery_note_config_entry.subentries.values()))
     entity_registry.async_remove(battery_note_sensor.entity_id)
     hass.states.async_remove(battery_note_sensor.entity_id)
-    repairs = hass.data[REPAIRS_DOMAIN]["flow_manager"]
+    repairs = repairs_flow_manager(hass)
     result = await repairs.async_init(
         DOMAIN, data={"issue_id": missing_device_repair_issue}
     )
@@ -242,7 +248,10 @@ async def test_composite_device_repair(
     await setup_integration(hass, battery_note_config_entry)
     subentry = next(iter(battery_note_config_entry.subentries.values()))
     issue_id = composite_device_issue_id(subentry.subentry_id)
-    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is not None
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert issue is not None
+    assert issue.config_entry_id == battery_note_config_entry.entry_id
+    assert issue.config_subentry_id == subentry.subentry_id
     split_device = dr.async_get(hass).async_get_or_create(
         config_entry_id=battery_note_device.config_entry_id,
         identifiers={("test", "split-door-sensor")},

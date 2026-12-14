@@ -3,14 +3,11 @@
 from logging import Logger, getLogger
 from typing import Final
 
-import probatio
-
 from homeassistant.const import Platform
-from homeassistant.helpers import config_validation as cv
 
 LOGGER: Logger = getLogger(__package__)
 
-MIN_HA_VERSION = "2026.10.0"
+MIN_HA_VERSION = "2026.12.0"
 
 DOMAIN = "battery_notes"
 NAME = "Battery Notes Plus"
@@ -71,7 +68,6 @@ SERVICE_DATA_DAYS_LAST_REPLACED = "days_last_replaced"
 
 SERVICE_CHECK_BATTERY_LOW = "check_battery_low"
 SERVICE_DATA_RAISE_EVENTS = "raise_events"
-
 EVENT_BATTERY_THRESHOLD = "battery_notes_battery_threshold"
 EVENT_BATTERY_INCREASED = "battery_notes_battery_increased"
 EVENT_BATTERY_NOT_REPLACED = "battery_notes_battery_not_replaced"
@@ -105,6 +101,8 @@ WINDOW_SIZE_UNIT_NUMBER_EVENTS = 1
 WINDOW_SIZE_UNIT_TIME = 2
 
 ISSUE_DEPRECATED_YAML = "deprecated_yaml"
+ISSUE_COMPOSITE_DEVICE_PREFIX = "composite_device_id_"
+ISSUE_MISSING_DEVICE_PREFIX = "missing_device_"
 
 SERVICE_BATTERY_REPLACED_SCHEMA = probatio.All(
     probatio.Schema(

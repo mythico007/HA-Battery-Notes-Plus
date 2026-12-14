@@ -3,6 +3,7 @@
 
 [![GitHub Activity][commits-shield]][commits]
 [![Downloads][download-latest-shield]]()
+[![Installs][marketplace-installs-shield]][marketplace-install]
 [![License][license-shield]](LICENSE)
 
 <!-- ha-marketplace:exclude-end -->
@@ -85,6 +86,12 @@ Add this repository to HACS as a custom integration:
 
 **Restart Home Assistant if using HACS**
 
+Battery Notes Plus is also available in the Home Assistant Marketplace:
+
+[![Open Battery Notes Plus in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mythico007&repository=HA-Battery-Notes-Plus&category=Integration)
+
+Or search for `Battery Notes Plus` in Marketplace.
+
 Add the Battery Notes Plus integration
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=battery_notes)
@@ -142,3 +149,7 @@ Thanks to everyone who has submitted devices to the library.
 [download-latest-shield]: https://img.shields.io/github/downloads/mythico007/ha-battery-notes-plus/latest/total?style=for-the-badge
 [repository]: https://github.com/mythico007/HA-Battery-Notes-Plus
 [hacs-install]: https://my.home-assistant.io/redirect/hacs_repository/?owner=mythico007&repository=HA-Battery-Notes-Plus&category=Integration
+[forum-shield]: https://img.shields.io/badge/community-forum-brightgreen.svg?style=for-the-badge
+[forum]: https://community.home-assistant.io/t/custom-component-battery-notes/613821
+[marketplace-installs-shield]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.battery_notes.total&style=for-the-badge&label=Marketplace%20installs
+[marketplace-install]: https://my.home-assistant.io/redirect/marketplace_repository/?owner=mythico007&repository=HA-Battery-Notes-Plus&category=integration
