@@ -6,7 +6,7 @@
     "@mythico007"
   ],
   "config_flow": true,
-  "documentation": "https://mythico007.github.io/HA-Battery-Notes-Plus/",
+  "documentation": "https://github.com/mythico007/HA-Battery-Notes-Plus",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/mythico007/ha-battery-notes-plus/issues",
