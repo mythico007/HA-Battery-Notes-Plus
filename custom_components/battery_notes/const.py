@@ -104,38 +104,6 @@ ISSUE_DEPRECATED_YAML = "deprecated_yaml"
 ISSUE_COMPOSITE_DEVICE_PREFIX = "composite_device_id_"
 ISSUE_MISSING_DEVICE_PREFIX = "missing_device_"
 
-SERVICE_BATTERY_REPLACED_SCHEMA = probatio.All(
-    probatio.Schema(
-        {
-            probatio.Optional(ATTR_DEVICE_ID): cv.string,
-            probatio.Optional(ATTR_SOURCE_ENTITY_ID): cv.string,
-            probatio.Optional(SERVICE_DATA_DATE_TIME_REPLACED): cv.datetime,
-            probatio.Optional(SERVICE_DATA_REPLACEMENT_NOTE): cv.string,
-        }
-    ),
-    cv.has_at_least_one_key(ATTR_DEVICE_ID, ATTR_SOURCE_ENTITY_ID),
-)
-
-SERVICE_CHECK_BATTERY_LAST_REPLACED_SCHEMA = probatio.Schema(
-    {
-        probatio.Required(SERVICE_DATA_DAYS_LAST_REPLACED): cv.positive_int,
-        probatio.Optional(SERVICE_DATA_RAISE_EVENTS, default=True): cv.boolean,
-    }
-)
-
-SERVICE_CHECK_BATTERY_LAST_REPORTED_SCHEMA = probatio.Schema(
-    {
-        probatio.Required(SERVICE_DATA_DAYS_LAST_REPORTED): cv.positive_int,
-        probatio.Optional(SERVICE_DATA_RAISE_EVENTS, default=True): cv.boolean,
-    }
-)
-
-SERVICE_CHECK_BATTERY_LOW_SCHEMA = probatio.Schema(
-    {
-        probatio.Optional(SERVICE_DATA_RAISE_EVENTS, default=True): cv.boolean,
-    }
-)
-
 PLATFORMS: Final = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,

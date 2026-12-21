@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from types import MappingProxyType
 
+import probatio
 import pytest
 from custom_components.battery_notes.const import (
     ATTR_AREA_NAME,
@@ -46,6 +47,12 @@ from custom_components.battery_notes.const import (
     SERVICE_GET_BATTERY_SHOPPING_LIST,
     SUBENTRY_BATTERY_NOTE,
 )
+from custom_components.battery_notes.services import (
+    SERVICE_BATTERY_REPLACED_SCHEMA,
+    SERVICE_CHECK_BATTERY_LAST_REPLACED_SCHEMA,
+    SERVICE_CHECK_BATTERY_LAST_REPORTED_SCHEMA,
+    SERVICE_CHECK_BATTERY_LOW_SCHEMA,
+)
 from freezegun.api import FrozenDateTimeFactory
 from pytest_homeassistant.common import (
     MockConfigEntry,
@@ -76,6 +83,29 @@ pytestmark = pytest.mark.usefixtures("mock_library_updater", "_mock_library_file
 def freeze_setup_time(freezer: FrozenDateTimeFactory) -> None:
     """Keep source creation and the default replacement time stable."""
     freezer.move_to("2026-01-01T12:00:00+00:00")
+
+
+def test_service_schemas() -> None:
+    """Validate the registered service schemas and their defaults."""
+    with pytest.raises(probatio.Invalid):
+        SERVICE_BATTERY_REPLACED_SCHEMA({})
+    assert SERVICE_BATTERY_REPLACED_SCHEMA({ATTR_DEVICE_ID: "device"}) == {
+        ATTR_DEVICE_ID: "device"
+    }
+    assert SERVICE_BATTERY_REPLACED_SCHEMA(
+        {ATTR_SOURCE_ENTITY_ID: "sensor.battery"}
+    ) == {ATTR_SOURCE_ENTITY_ID: "sensor.battery"}
+    assert SERVICE_CHECK_BATTERY_LAST_REPLACED_SCHEMA(
+        {SERVICE_DATA_DAYS_LAST_REPLACED: 7}
+    ) == {SERVICE_DATA_DAYS_LAST_REPLACED: 7, SERVICE_DATA_RAISE_EVENTS: True}
+    assert SERVICE_CHECK_BATTERY_LAST_REPORTED_SCHEMA(
+        {SERVICE_DATA_DAYS_LAST_REPORTED: 7}
+    ) == {SERVICE_DATA_DAYS_LAST_REPORTED: 7, SERVICE_DATA_RAISE_EVENTS: True}
+    assert SERVICE_CHECK_BATTERY_LOW_SCHEMA({}) == {SERVICE_DATA_RAISE_EVENTS: True}
+    with pytest.raises(probatio.Invalid):
+        SERVICE_CHECK_BATTERY_LAST_REPLACED_SCHEMA({})
+    with pytest.raises(probatio.Invalid):
+        SERVICE_CHECK_BATTERY_LAST_REPORTED_SCHEMA({})
 
 
 @pytest.mark.parametrize(
